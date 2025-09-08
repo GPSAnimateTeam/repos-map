@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Repos Map - Animations</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    h1 { color: #333; }
+    ul { list-style: none; padding: 0;}
+    li { margin: 20px 0; }
+    a { 
+      text-decoration: none; 
+      background: #0366d6; 
+      color: white; 
+      padding: 8px 12px; 
+      border-radius: 6px; 
+      transition: 0.3s;
+    }
+    a:hover { background: #024ea4; }
+  </style>
+</head>
+<body>
+  <h1>Repos Map - Animations</h1>
+  <ul id="project-list"></ul>
+
+  <script>
+    // هنا بتكتب أسماء الفولدرات اللي عندك
+    const projects = ["task1", "task2", "task3"];
+
+    const list = document.getElementById("project-list");
+    projects.forEach(name => {
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="${name}/index.html" target="_blank">${name}</a>`;
+      list.appendChild(li);
+    });
+  </script>
+</body>
+</html>
