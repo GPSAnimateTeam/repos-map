@@ -14,55 +14,96 @@
 <title>index</title>
 <!-- write your code here -->
 <style>
-  #animation_container {
+  #animation_container, #_preload_div_ {
 	position:absolute;
 	margin:auto;
 	left:0;right:0;
 	top:0;bottom:0;
   }
 </style>
-<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
-<script src="index.js?1757240429470"></script>
+<script src="libs/1.0.0/createjs.min.js"></script>
+<script src="index.js?1686556272198"></script>
 <script>
 // Global Scripts
-	//drag
-var isDragStarted = false;
-var levelTwoCompelted = false;
-//sounds
-var soundsArray = []
-soundsArray.push({
-	id: "right_answer",
-	src: "sfx/right_answer.mp3"
-})
-soundsArray.push({
-	id: "wrong_answer",
-	src: "sfx/wrong_answer.mp3"
-})
-createjs.Sound.registerSound({
-	id: "ClickSound",
-	src: "sfx/ClickSound.mp3"
-})
-createjs.Sound.registerSound({
-	id: "q1",
-	src: "Sounds/Task2/eng/06.mp3"
-});
-createjs.Sound.registerSound({
-	id: "q2",
-	src: "Sounds/Task2/eng/04.mp3"
-});
-createjs.Sound.registerSound({
-	id: "q3",
-	src: "Sounds/Task2/eng/06.mp3"
-});
-createjs.Sound.registerSounds(soundsArray, "");</script>
+	let boxLetter,A_animation,Letter,circle,Congrat,fullAnimate,repeat,old_stage,old,_next,_prav,NextLetter,LastLetter,Controll,EndFrame;
+repeat,_next,_prav = false;
+createjs.Sound.registerSound("voice/trace.mp3",'trace');
+createjs.Sound.registerSound("voice/ALPHA.mp3",'ALPHA');
+createjs.Sound.registerSound("voice/sellectLetter.mp3",'sellectLetter');
+createjs.Sound.registerSound("voice/a.mp3",'a');
+createjs.Sound.registerSound("voice/b.mp3",'b');
+createjs.Sound.registerSound("voice/c.mp3",'c');
+createjs.Sound.registerSound("voice/d.mp3",'d');
+createjs.Sound.registerSound("voice/e.mp3",'e');
+createjs.Sound.registerSound("voice/f.mp3",'f');
+createjs.Sound.registerSound("voice/g.mp3",'g');
+createjs.Sound.registerSound("voice/h.mp3",'h');
+createjs.Sound.registerSound("voice/i.mp3",'i');
+createjs.Sound.registerSound("voice/j.mp3",'j');
+createjs.Sound.registerSound("voice/k.mp3",'k');
+createjs.Sound.registerSound("voice/l.mp3",'l');
+createjs.Sound.registerSound("voice/m.mp3",'m');
+createjs.Sound.registerSound("voice/n.mp3",'n');
+createjs.Sound.registerSound("voice/o.mp3",'o');
+createjs.Sound.registerSound("voice/p.mp3",'p');
+createjs.Sound.registerSound("voice/q.mp3",'q');
+createjs.Sound.registerSound("voice/r.mp3",'r');
+createjs.Sound.registerSound("voice/s.mp3",'s');
+createjs.Sound.registerSound("voice/t.mp3",'t');
+createjs.Sound.registerSound("voice/u.mp3",'u');
+createjs.Sound.registerSound("voice/v.mp3",'v');
+createjs.Sound.registerSound("voice/w.mp3",'w');
+createjs.Sound.registerSound("voice/x.mp3",'x');
+createjs.Sound.registerSound("voice/y.mp3",'y');
+createjs.Sound.registerSound("voice/z.mp3",'z');
+function confetti(stage_coms,libs,x_diminsion,y_diminsion){
+	createjs.Sound.stop()
+	Congrat.x = x_diminsion;
+	Congrat.y = y_diminsion;
+	stage_coms.addChild(Congrat);
+	stage_coms.play();
+}
+function createjsShape(this_,point,actionType,functionToCall){
+	line = new createjs.Shape();
+	line.mouseEnabled = false;
+	stage.addChild(line);
+	point.addEventListener(actionType, functionToCall);
+}
+function createjsTween(itemFade,callFunction,time_){
+	createjs.Tween.get(itemFade)
+    .to({alpha : 1}, time_)
+	.call(callFunction)
+}
+function handleTick(e) {
+	stage.update();
+}
+function letterOnServer(letter){
+	var url = "http://beta2.elmoasserbooks.com/7amadaFTP/2021-2022/T1/KG_Tracing/"+letter
+	window.open(url,'_self');
+}
+function letterOnTimeLine(st,frameNumber){
+	createjs.Sound.stop()
+	st.gotoAndPlay(frameNumber);
+}
+/////Others\\\\\
+createjs.Sound.registerSound("sound/A.mp3", "A");
+var temp;
+function clear(st,temp){
+	st.removeChild(temp);
+}
+function handleTick(event) {
+	stage.update();
+}	
+/////Others\\\\\</script>
 <script>
 var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
 function init() {
 	canvas = document.getElementById("canvas");
 	anim_container = document.getElementById("animation_container");
 	dom_overlay_container = document.getElementById("dom_overlay_container");
-	var comp=AdobeAn.getComposition("4E34B3481A5ADC4C85D9016987E04AF9");
+	var comp=AdobeAn.getComposition("FD70634C0F15A34986F2A02577E7D4FF");
 	var lib=comp.getLibrary();
+	createjs.MotionGuidePlugin.install();
 	var loader = new createjs.LoadQueue(false);
 	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
 	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
@@ -82,6 +123,9 @@ function handleComplete(evt,comp) {
 	for(i=0; i<ssMetadata.length; i++) {
 		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
 	}
+	var preloaderDiv = document.getElementById("_preload_div_");
+	preloaderDiv.style.display = 'none';
+	canvas.style.display = 'block';
 	exportRoot = new lib.index();
 	stage = new lib.Stage(canvas);
 	stage.enableMouseOver();	
@@ -92,7 +136,7 @@ function handleComplete(evt,comp) {
 		createjs.Ticker.addEventListener("tick", stage);
 	}	    
 	//Code to support hidpi screens and responsive scaling.
-	AdobeAn.makeResponsive(true,'both',true,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.makeResponsive(true,'both',true,1,[canvas,preloaderDiv,anim_container,dom_overlay_container]);	
 	AdobeAn.compositionLoaded(lib.properties.id);
 	fnStartAnimation();
 }
@@ -100,10 +144,11 @@ function handleComplete(evt,comp) {
 <!-- write your code here -->
 </head>
 <body onload="init();" style="margin:0px;">
-	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:576px">
-		<canvas id="canvas" width="1024" height="576" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
-		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:576px; position: absolute; left: 0px; top: 0px; display: block;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:567px">
+		<canvas id="canvas" width="1024" height="567" style="position: absolute; display: none; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:567px; position: absolute; left: 0px; top: 0px; display: none;">
 		</div>
 	</div>
+    <div id='_preload_div_' style='position:absolute; top:0; left:0; display: inline-block; height:567px; width: 1024px; text-align: center;'>	<span style='display: inline-block; height: 100%; vertical-align: middle;'></span>	<img src=images/_preloader.gif?1686556272198 style='vertical-align: middle; max-height: 100%'/></div>
 </body>
 </html>

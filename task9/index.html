@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<!--
+	NOTES:
+	1. All tokens are represented by '$' sign in the template.
+	2. You can write your code only wherever mentioned.
+	3. All occurrences of existing tokens will be replaced by their appropriate values.
+	4. Blank lines will be removed automatically.
+	5. Remove unnecessary comments before creating your template.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="authoring-tool" content="Adobe_Animate_CC">
+<title>index</title>
+<!-- write your code here -->
+<style>
+  #animation_container, #_preload_div_ {
+	position:absolute;
+	margin:auto;
+	left:0;right:0;
+	top:0;bottom:0;
+  }
+</style>
+<script src="libs/1.0.0/createjs.min.js"></script>
+<script src="index.js?1635682373547"></script>
+<script>
+// Global Scripts
+	//register sounds
+/*for(let i=1;i<=6;i++){
+	createjs.Sound.registerSound("sounds/correct/correct"+String(i)+".mp3", "correct"+String(i));
+}
+for(let i=1;i<=4;i++){
+	createjs.Sound.registerSound("sounds/wrong/wrong"+String(i)+".mp3", "wrong"+String(i));
+}*/
+let old;
+//let info;
+//register 
+createjs.Sound.registerSound("sounds/Vocabulary.mp3", "Vocabulary");
+createjs.Sound.registerSound("sounds/clicks.mp3", "button");
+createjs.Sound.registerSound("sounds/complete.mp3", "win");
+createjs.Sound.registerSound("sounds/black.mp3", "black");
+createjs.Sound.registerSound("sounds/colors.mp3", "colors");
+createjs.Sound.registerSound("sounds/d_blue.mp3", "d_blue");
+createjs.Sound.registerSound("sounds/d_green.mp3", "d_green");
+createjs.Sound.registerSound("sounds/d_orange.mp3", "d_orange");
+createjs.Sound.registerSound("sounds/d_pink.mp3", "d_pink");
+///////////////////////
+createjs.Sound.registerSound("sounds/d_yellow.mp3", "d_yellow");
+createjs.Sound.registerSound("sounds/dark.mp3", "dark");
+createjs.Sound.registerSound("sounds/l_blue.mp3", "l_blue");
+createjs.Sound.registerSound("sounds/info1.mp3", "info");
+createjs.Sound.registerSound("sounds/l_gray.mp3", "l_gray");
+createjs.Sound.registerSound("sounds/l_green.mp3", "l_green");
+createjs.Sound.registerSound("sounds/l_orange.mp3", "l_orange");
+createjs.Sound.registerSound("sounds/l_pink.mp3", "l_pink");
+createjs.Sound.registerSound("sounds/l_yellow.mp3", "l_yellow");
+createjs.Sound.registerSound("sounds/light.mp3", "light");
+//array of sounds
+const wrongSounds = ["wrong1", "wrong2", "wrong3", "wrong4"];
+const correctSounds = ["correct1", "correct2", "correct3", "correct4", "correct5", "correct6"];
+////////////////////////////////
+//let removeGame;
+let color_info;
+let imageMask;
+let coin_lib;
+let line;
+let hit_img;
+let pos;
+let initial;
+//game movie from lib 
+let game;
+//color_sound
+let color_sound;
+////////to avoid repeat animation/////////////
+let showColorInfo=false;
+//////////////////////////////////////////
+///store shape lines
+//let bullets;
+/////////////////////////
+/// to draw in iphone
+function handleTick(event) {
+	//stage.update();
+}
+function setPosition() {
+	//console.log(target);
+	//stage x,y
+	pos = stage.globalToLocal(stage.mouseX, stage.mouseY);
+}
+//let strocksX=[];
+////////////////// Draw shape with drag == _this = this in stage , st= stage ///////////////////////////////////////////////////////////
+function drawShape(_this, st, evt) {
+//stage.enableMouseOver();
+createjs.Touch.enable(stage);
+stage.mouseChildren = true;
+	hit_img = false;
+	//////////mouse pos//////////////////////////
+	let p = st.globalToLocal(evt.stageX, evt.stageY);
+	_this.coin.x = p.x;
+	_this.coin.y = p.y;
+	//get border pos in stage
+	let img_pos = _this.border.globalToLocal(stage.mouseX, stage.mouseY);
+	//////////////////////////////////////////////////////////////
+	if (_this.border.hitTest(img_pos.x, img_pos.y)) {
+		hit_img = true;
+	}
+	if (hit_img) {
+		////////////draw in moving//////////////////////////////////
+		//var stroke = line.graphics.beginStroke("#000").command; // Save this to modify it later
+	//let stroke=line.graphics.beginFill("#fff").drawCircle(pos.x, pos.y, 55).moveTo(pos.x, pos.y);
+		line.graphics.drawCircle(pos.x, pos.y, 55).moveTo(pos.x, pos.y);
+		setPosition();
+		//console.log(stroke);	
+		//console.log(strocksX);	
+		//strocksX.push(stroke);
+		//if(strocksX.findIndex(i => i==stroke)==-1){
+			//strocksX.pop(stroke);
+			_this.addChild(line);
+			/*}else{
+			stage.removeChild(stroke);
+		}*/
+		//stage.addChild(line);
+		//make shape mask
+		 //imageMask.mask = line;
+		//bullets.push(bullet);
+		//handleTick();
+		//////////show image mask////////////////////////////////////////////////////////  
+		imageMask.alpha = 1;
+		//////////////////////////////show info words///////////////////////////////////
+		if(!showColorInfo)
+		showInfoWords(_this);
+		///////////////////////////////////////////////////////////////////////////////////
+	}
+	///////////////to hide old coin from stage to add new after drawing line///////////
+	_this.coin.alpha = 0;
+	st.addChild(coin_lib);
+	coin_lib.x = p.x;
+	coin_lib.y = p.y;
+}
+///////
+function showInfoWords(_this) {
+	//show info words
+	//color_info.alpha = 1;
+	setTimeout(function(){createjs.Sound.play(color_sound); color_info.alpha = 1; color_info.play(); },500);
+	//color_info.play();
+	////
+	showColorInfo=true;
+	//hide scratch icon
+	_this.scratch_icon.alpha = 0;
+}
+////
+function resetColor(st, _this) {
+	createjs.Sound.stop(color_sound);
+	createjs.Sound.play('button');
+	// to remove shape 
+	line.graphics.clear();
+	st.removeChild(line);
+	/////////////////////////////////////
+	//remove coin from st
+	st.removeChild(coin_lib);
+	///get coin in stage
+	_this.coin.alpha = 1;
+	_this.coin.x = 216.5;
+	_this.coin.y = 236.9;
+	//_this.scratch_icon.x = 213.55;
+	//_this.scratch_icon.y =407.1; 
+	/////////////////////////////
+	initial();
+	//_this.reset_color.removeEventListener('click',goToNext);
+}
+////////////////////////////Full Screen Code ////////////////////////////////////////////
+function fullScreen(e) {
+	var isInFullScreen = (document.fullscreenElement && document.fullscreenElement !== null) ||
+		(document.webkitFullscreenElement && document.webkitFullscreenElement !== null) ||
+		(document.mozFullScreenElement && document.mozFullScreenElement !== null) ||
+		(document.msFullscreenElement && document.msFullscreenElement !== null);
+	var docElm = document.documentElement;
+	if (!isInFullScreen) {
+		e.currentTarget.gotoAndStop(1)
+		if (docElm.requestFullscreen) {
+			docElm.requestFullscreen();
+		} else if (docElm.mozRequestFullScreen) {
+			docElm.mozRequestFullScreen();
+		} else if (docElm.webkitRequestFullScreen) {
+			docElm.webkitRequestFullScreen();
+		} else if (docElm.msRequestFullscreen) {
+			docElm.msRequestFullscreen();
+		}
+	} else {
+		e.currentTarget.gotoAndStop(0)
+		if (document.exitFullscreen) {
+			document.exitFullscreen();
+		} else if (document.webkitExitFullscreen) {
+			document.webkitExitFullscreen();
+		} else if (document.mozCancelFullScreen) {
+			document.mozCancelFullScreen();
+		} else if (document.msExitFullscreen) {
+			document.msExitFullscreen();
+		}
+	}
+}
+///////////// Mute sound code /////////
+//let gameST;
+var soundOn = true;
+function muteIt(e) {
+	if (soundOn == true) {
+		soundOn = false;
+		e.currentTarget.gotoAndStop(1);
+		createjs.Sound.masterMute = true;
+		createjs.Sound.masterVolume = 0;
+		createjs.Sound.muted = true;
+		createjs.Sound.volume = 0;
+	} else {
+		soundOn = true;
+		e.currentTarget.gotoAndStop(0);
+		createjs.Sound.masterMute = false;
+		createjs.Sound.masterVolume = 1;
+		createjs.Sound.muted = false;
+		createjs.Sound.volume = 1;
+	}
+}</script>
+<script>
+var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
+function init() {
+	canvas = document.getElementById("canvas");
+	anim_container = document.getElementById("animation_container");
+	dom_overlay_container = document.getElementById("dom_overlay_container");
+	var comp=AdobeAn.getComposition("823D7433DA347247964343736619F005");
+	var lib=comp.getLibrary();
+	var loader = new createjs.LoadQueue(false);
+	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
+	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
+	var lib=comp.getLibrary();
+	loader.loadManifest(lib.properties.manifest);
+}
+function handleFileLoad(evt, comp) {
+	var images=comp.getImages();	
+	if (evt && (evt.item.type == "image")) { images[evt.item.id] = evt.result; }	
+}
+function handleComplete(evt,comp) {
+	//This function is always called, irrespective of the content. You can use the variable "stage" after it is created in token create_stage.
+	var lib=comp.getLibrary();
+	var ss=comp.getSpriteSheet();
+	var queue = evt.target;
+	var ssMetadata = lib.ssMetadata;
+	for(i=0; i<ssMetadata.length; i++) {
+		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
+	}
+	var preloaderDiv = document.getElementById("_preload_div_");
+	preloaderDiv.style.display = 'none';
+	canvas.style.display = 'block';
+	exportRoot = new lib.index();
+	stage = new lib.Stage(canvas);
+	stage.enableMouseOver();	
+	//Registers the "tick" event listener.
+	fnStartAnimation = function() {
+		stage.addChild(exportRoot);
+		createjs.Ticker.framerate = lib.properties.fps;
+		createjs.Ticker.addEventListener("tick", stage);
+	}	    
+	//Code to support hidpi screens and responsive scaling.
+	AdobeAn.makeResponsive(true,'both',true,1,[canvas,preloaderDiv,anim_container,dom_overlay_container]);	
+	AdobeAn.compositionLoaded(lib.properties.id);
+	fnStartAnimation();
+}
+</script>
+<!-- write your code here -->
+</head>
+<body onload="init();" style="margin:0px;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1050px; height:591px">
+		<canvas id="canvas" width="1050" height="591" style="position: absolute; display: none; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1050px; height:591px; position: absolute; left: 0px; top: 0px; display: none;">
+		</div>
+	</div>
+    <div id='_preload_div_' style='position:absolute; top:0; left:0; display: inline-block; height:591px; width: 1050px; text-align: center;'>	<span style='display: inline-block; height: 100%; vertical-align: middle;'></span>	<img src=images/_preloader.gif?1635682373548 style='vertical-align: middle; max-height: 100%'/></div>
+</body>
+</html>

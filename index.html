@@ -1,38 +1,73 @@
 <!DOCTYPE html>
 <html lang="ar">
-<head>
-  <meta charset="UTF-8">
-  <title>Repos Map - Animations</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
-    h1 { color: #333; }
-    ul { list-style: none; padding: 0;}
-    li { margin: 20px 0; }
-    a { 
-      text-decoration: none; 
-      background: #0366d6; 
-      color: white; 
-      padding: 8px 12px; 
-      border-radius: 6px; 
-      transition: 0.3s;
-    }
-    a:hover { background: #024ea4; }
-  </style>
-</head>
-<body>
-  <h1>Repos Map - Animations</h1>
-  <ul id="project-list"></ul>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Repos Map - Animations</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      h1 {
+        color: #333;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        margin: 20px 0;
+      }
+      a {
+        text-decoration: none;
+        background: #0366d6;
+        color: white;
+        padding: 8px 12px;
+        border-radius: 6px;
+        transition: 0.3s;
+      }
+      a:hover {
+        background: #024ea4;
+      }
+      input {
+        padding: 6px 10px;
+        margin: 5px 0 15px 0;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        width: 80px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Repos Map - Animations</h1>
 
-  <script>
-    // هنا بتكتب أسماء الفولدرات اللي عندك
-    const projects = ["task1", "task2", "task3"];
+    <label>عدد الفولدرات:</label>
+    <input type="number" id="folder-count" min="1" value="5" />
 
-    const list = document.getElementById("project-list");
-    projects.forEach(name => {
-      const li = document.createElement("li");
-      li.innerHTML = `<a href="${name}/index.html" target="_blank">${name}</a>`;
-      list.appendChild(li);
-    });
-  </script>
-</body>
+    <ul id="project-list"></ul>
+
+    <script>
+      const input = document.getElementById("folder-count");
+      const list = document.getElementById("project-list");
+
+      function generateLinks(count) {
+        list.innerHTML = ""; // امسح القديم
+        for (let i = 1; i <= count; i++) {
+          const name = "task" + i;
+          const li = document.createElement("li");
+          li.innerHTML = `<a href="${name}/index.html" target="_blank">${name}</a>`;
+          list.appendChild(li);
+        }
+      }
+
+      // اول ما تفتح الصفحة
+      generateLinks(parseInt(input.value));
+
+      // كل مرة يتغير الرقم من السهم أو كتابة
+      input.addEventListener("input", () => {
+        generateLinks(parseInt(input.value));
+      });
+    </script>
+  </body>
 </html>

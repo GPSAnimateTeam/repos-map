@@ -22,112 +22,100 @@
   }
 </style>
 <script src="libs/1.0.0/createjs.min.js"></script>
-<script src="index.js?1748517856920"></script>
+<script src="index.js?1631621878446"></script>
 <script>
 // Global Scripts
-	var muteAction = false;
-var currentSound = ""
-var soundsArray = []
-var soundOn = true;
-var intervalId
-for (var i = 1; i <= 11; i++) {
-	let num = i < 10 ? "0" : ""
-	let lang = "en"
-	soundsArray.push({id: `${num}${i}`,src: `sounds/${num}${i}.mp3`})
+	//register sounds
+for(let i=1;i<=6;i++){
+	createjs.Sound.registerSound("sounds/correct/correct"+String(i)+".mp3", "correct"+String(i));
 }
-soundsArray.push({
-				id: "Write_answer",
-				src: "sounds/Write_answer.mp3"
-			})
-			soundsArray.push({
-				id: "Wrong_Answer",
-				src: "sounds/Wrong_Answer.mp3"
-			})
-createjs.Sound.registerSounds(soundsArray, "");
-//Play soound
-	function PlaySounds(timeline = null, st=null) {
-		createjs.Sound.stop();
-		if (changeSound) {
-			createjs.Sound.play(currentSound).on("complete", function () {
-				if (timeline && st) {
-					dimmed = false;
-					setTimeout(()=>{
-						st.gotoAndPlay(timeline)
-						},1000)
-					console.log("sound finished ", dimmed)
-				}
-			})
-		}
-	}
-function PlayFlagSound(sfx, id = null, count=0,timeline = null, st=null) {
-		createjs.Sound.stop();
-	console.log("sfx: ", sfx)
-		createjs.Sound.play(sfx).on("complete", function () {
-				if (id) {
-					createjs.Sound.play(id).on("complete", function () {
-						if(count == 4){
-							st.gotoAndPlay(timeline)
-							}
-						})
-				}
-			})
-	}
-window.addEventListener("DOMContentLoaded", function () {
-        var preloadDiv = document.getElementById("_preload_div_");
-        if (preloadDiv) {
-          var preloaderImg = preloadDiv.querySelector("img");
-          if (preloaderImg && preloaderImg.src.includes("_preloader.gif")) {
-            // Update the src to the new file path
-            preloaderImg.src = "./preloader.gif";
-          }
+for(let i=1;i<=4;i++){
+	createjs.Sound.registerSound("sounds/wrong/wrong"+String(i)+".mp3", "wrong"+String(i));
+}
+//register 
+createjs.Sound.registerSound("sounds/clicks.mp3", "button");
+createjs.Sound.registerSound("sounds/complete.mp3", "win");
+/////////////////////
+//array of sounds
+const wrongSounds = ["wrong1", "wrong2", "wrong3", "wrong4"];
+const correctSounds = ["correct1", "correct2", "correct3", "correct4", "correct5", "correct6"];
+////game Sounds///////////////////////////
+createjs.Sound.registerSound("sounds/clickandlisten.mp3", "clickAndListen");
+createjs.Sound.registerSound("sounds/enjy.mp3", "enjy");
+createjs.Sound.registerSound("sounds/I.mp3", "I");
+createjs.Sound.registerSound("sounds/in.mp3", "in");
+createjs.Sound.registerSound("sounds/ink.mp3", "ink");
+createjs.Sound.registerSound("sounds/insect.mp3", "insect");
+createjs.Sound.registerSound("sounds/playandlearn.mp3", "playAndLearn");
+createjs.Sound.registerSound("sounds/u.mp3", "u");
+createjs.Sound.registerSound("sounds/umbrella.mp3", "umbrella");
+createjs.Sound.registerSound("sounds/uncle omr.mp3", "uncle");
+createjs.Sound.registerSound("sounds/up.mp3", "up");
+//////////////////////////////////////////////
+let removeGame;
+let infoSound;
+////////////////////////////Full Screen Code ////////////////////////////////////////////
+function fullScreen(e){
+	var isInFullScreen = (document.fullscreenElement && document.fullscreenElement !== null) ||
+        (document.webkitFullscreenElement && document.webkitFullscreenElement !== null) ||
+        (document.mozFullScreenElement && document.mozFullScreenElement !== null) ||
+        (document.msFullscreenElement && document.msFullscreenElement !== null);
+    var docElm = document.documentElement;
+    if (!isInFullScreen) {
+		//e.currentTarget.gotoAndStop(1)
+        if (docElm.requestFullscreen) {
+            docElm.requestFullscreen();
+        } else if (docElm.mozRequestFullScreen) {
+            docElm.mozRequestFullScreen();
+        } else if (docElm.webkitRequestFullScreen) {
+            docElm.webkitRequestFullScreen();
+        } else if (docElm.msRequestFullscreen) {
+            docElm.msRequestFullscreen();
         }
-      });
-  document.addEventListener('visibilitychange', function() {
-    if (document.hidden) {       
-       if(soundOn == true)
-		{			
-		createjs.Sound.masterMute = true;
-		createjs.Sound.masterVolume = 0;
-		createjs.Sound.muted = true;
-		createjs.Sound.volume = 0;
-		}			
     } else {
-		 if(soundOn == true)
-			 {
-			createjs.Sound.masterMute = false;
-			createjs.Sound.masterVolume = 1;
-			createjs.Sound.muted = false;
-			createjs.Sound.volume = 1;	
-			}
-		}
-});
-window.addEventListener('blur', function() {
-    console.log('Browser window lost focus');
-   if(soundOn == true)
-		{			
+	  // e.currentTarget.gotoAndStop(0)
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+            document.mozCancelFullScreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+    }
+}
+///////////// Mute sound code /////////
+//let gameST;
+var soundOn = true;
+function muteIt(e)
+{
+	if(soundOn == true)
+	{		
+		soundOn = false;
+		e.currentTarget.gotoAndStop(1);
 		createjs.Sound.masterMute = true;
 		createjs.Sound.masterVolume = 0;
 		createjs.Sound.muted = true;
-		createjs.Sound.volume = 0;
-		}	
-});
-window.addEventListener('focus', function() {
-    console.log('Browser window gained focus');
-    if(soundOn == true)
-			 {
-			createjs.Sound.masterMute = false;
-			createjs.Sound.masterVolume = 1;
-			createjs.Sound.muted = false;
-			createjs.Sound.volume = 1;	
-			}
-});</script>
+		createjs.Sound.volume = 0;		
+	}
+	else
+	{
+		soundOn = true;
+		e.currentTarget.gotoAndStop(0);
+		createjs.Sound.masterMute = false;
+		createjs.Sound.masterVolume = 1;
+		createjs.Sound.muted = false;
+		createjs.Sound.volume = 1;
+	}
+}</script>
 <script>
 var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
 function init() {
 	canvas = document.getElementById("canvas");
 	anim_container = document.getElementById("animation_container");
 	dom_overlay_container = document.getElementById("dom_overlay_container");
-	var comp=AdobeAn.getComposition("40180730AE0A354799386D068D165851");
+	var comp=AdobeAn.getComposition("594782227A169542AAE6E5E6E5C52DA4");
 	var lib=comp.getLibrary();
 	var loader = new createjs.LoadQueue(false);
 	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
@@ -169,11 +157,11 @@ function handleComplete(evt,comp) {
 <!-- write your code here -->
 </head>
 <body onload="init();" style="margin:0px;">
-	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:576px">
-		<canvas id="canvas" width="1024" height="576" style="position: absolute; display: none; background-color:rgba(255, 255, 255, 1.00);"></canvas>
-		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:576px; position: absolute; left: 0px; top: 0px; display: none;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:575px">
+		<canvas id="canvas" width="1024" height="575" style="position: absolute; display: none; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:575px; position: absolute; left: 0px; top: 0px; display: none;">
 		</div>
 	</div>
-    <div id='_preload_div_' style='position:absolute; top:0; left:0; display: inline-block; height:576px; width: 1024px; text-align: center;'>	<span style='display: inline-block; height: 100%; vertical-align: middle;'></span>	<img src=images/_preloader.gif?1748517856920 style='vertical-align: middle; max-height: 100%'/></div>
+    <div id='_preload_div_' style='position:absolute; top:0; left:0; display: inline-block; height:575px; width: 1024px; text-align: center;'>	<span style='display: inline-block; height: 100%; vertical-align: middle;'></span>	<img src=images/_preloader.gif?1631621878446 style='vertical-align: middle; max-height: 100%'/></div>
 </body>
 </html>

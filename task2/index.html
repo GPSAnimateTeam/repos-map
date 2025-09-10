@@ -14,23 +14,105 @@
 <title>index</title>
 <!-- write your code here -->
 <style>
-  #animation_container {
+  #animation_container, #_preload_div_ {
 	position:absolute;
 	margin:auto;
 	left:0;right:0;
 	top:0;bottom:0;
   }
 </style>
-<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
-<script src="index.js?1754212928812"></script>
+<script src="libs/1.0.0/createjs.min.js"></script>
+<script src="index.js?1633856732160"></script>
+<script>
+// Global Scripts
+	//register sounds
+for(let i=1;i<=6;i++){
+	createjs.Sound.registerSound("sounds/correct/correct"+String(i)+".mp3", "correct"+String(i));
+}
+for(let i=1;i<=4;i++){
+	createjs.Sound.registerSound("sounds/wrong/wrong"+String(i)+".mp3", "wrong"+String(i));
+}
+//register 
+createjs.Sound.registerSound("sounds/clicks.mp3", "button");
+createjs.Sound.registerSound("sounds/complete.mp3", "win");
+/////////////////////
+//array of sounds
+const wrongSounds = ["wrong1", "wrong2", "wrong3", "wrong4"];
+const correctSounds = ["correct1", "correct2", "correct3", "correct4", "correct5", "correct6"];
+////game Sounds///////////////////////////
+createjs.Sound.registerSound("sounds/clickandlisten.mp3", "clickAndListen");
+createjs.Sound.registerSound("sounds/hh.mp3", "H");
+createjs.Sound.registerSound("sounds/hand.mp3", "hand");
+createjs.Sound.registerSound("sounds/helo.mp3", "hello");
+createjs.Sound.registerSound("sounds/honey.mp3", "honey");
+createjs.Sound.registerSound("sounds/playandlearn.mp3", "playAndLearn");
+//////////////////////////////////////////////
+let removeGame;
+let infoSound;
+////////////////////////////Full Screen Code ////////////////////////////////////////////
+function fullScreen(e){
+	var isInFullScreen = (document.fullscreenElement && document.fullscreenElement !== null) ||
+        (document.webkitFullscreenElement && document.webkitFullscreenElement !== null) ||
+        (document.mozFullScreenElement && document.mozFullScreenElement !== null) ||
+        (document.msFullscreenElement && document.msFullscreenElement !== null);
+    var docElm = document.documentElement;
+    if (!isInFullScreen) {
+		//e.currentTarget.gotoAndStop(1)
+        if (docElm.requestFullscreen) {
+            docElm.requestFullscreen();
+        } else if (docElm.mozRequestFullScreen) {
+            docElm.mozRequestFullScreen();
+        } else if (docElm.webkitRequestFullScreen) {
+            docElm.webkitRequestFullScreen();
+        } else if (docElm.msRequestFullscreen) {
+            docElm.msRequestFullscreen();
+        }
+    } else {
+	  // e.currentTarget.gotoAndStop(0)
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.mozCancelFullScreen) {
+            document.mozCancelFullScreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+    }
+}
+///////////// Mute sound code /////////
+//let gameST;
+var soundOn = true;
+function muteIt(e)
+{
+	if(soundOn == true)
+	{		
+		soundOn = false;
+		e.currentTarget.gotoAndStop(1);
+		createjs.Sound.masterMute = true;
+		createjs.Sound.masterVolume = 0;
+		createjs.Sound.muted = true;
+		createjs.Sound.volume = 0;		
+	}
+	else
+	{
+		soundOn = true;
+		e.currentTarget.gotoAndStop(0);
+		createjs.Sound.masterMute = false;
+		createjs.Sound.masterVolume = 1;
+		createjs.Sound.muted = false;
+		createjs.Sound.volume = 1;
+	}
+}</script>
 <script>
 var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
 function init() {
 	canvas = document.getElementById("canvas");
 	anim_container = document.getElementById("animation_container");
 	dom_overlay_container = document.getElementById("dom_overlay_container");
-	var comp=AdobeAn.getComposition("DF60769DF9961541B7B751C005132760");
+	var comp=AdobeAn.getComposition("594782227A169542AAE6E5E6E5C52DA4");
 	var lib=comp.getLibrary();
+	createjs.MotionGuidePlugin.install();
 	var loader = new createjs.LoadQueue(false);
 	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
 	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
@@ -50,6 +132,9 @@ function handleComplete(evt,comp) {
 	for(i=0; i<ssMetadata.length; i++) {
 		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
 	}
+	var preloaderDiv = document.getElementById("_preload_div_");
+	preloaderDiv.style.display = 'none';
+	canvas.style.display = 'block';
 	exportRoot = new lib.index();
 	stage = new lib.Stage(canvas);
 	stage.enableMouseOver();	
@@ -60,7 +145,7 @@ function handleComplete(evt,comp) {
 		createjs.Ticker.addEventListener("tick", stage);
 	}	    
 	//Code to support hidpi screens and responsive scaling.
-	AdobeAn.makeResponsive(true,'both',true,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.makeResponsive(true,'both',true,1,[canvas,preloaderDiv,anim_container,dom_overlay_container]);	
 	AdobeAn.compositionLoaded(lib.properties.id);
 	fnStartAnimation();
 }
@@ -68,10 +153,11 @@ function handleComplete(evt,comp) {
 <!-- write your code here -->
 </head>
 <body onload="init();" style="margin:0px;">
-	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:576px">
-		<canvas id="canvas" width="1024" height="576" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
-		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:576px; position: absolute; left: 0px; top: 0px; display: block;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:575px">
+		<canvas id="canvas" width="1024" height="575" style="position: absolute; display: none; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:575px; position: absolute; left: 0px; top: 0px; display: none;">
 		</div>
 	</div>
+    <div id='_preload_div_' style='position:absolute; top:0; left:0; display: inline-block; height:575px; width: 1024px; text-align: center;'>	<span style='display: inline-block; height: 100%; vertical-align: middle;'></span>	<img src=images/_preloader.gif?1633856732160 style='vertical-align: middle; max-height: 100%'/></div>
 </body>
 </html>
